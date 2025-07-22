@@ -94,6 +94,14 @@ class App extends Component {
               <Gsd initObj={this.state.response.record}/>
             )}
           />
+        <Route
+            // TODO / FIXME
+            path="/astromycetes"
+            redirect={LocalConfig.apiHash.astromycetes} /// <--- debug this line
+            // render={// Go to config URL 
+            // <div></div>
+            // )}
+          />
           <Route
             path="/glycan_finder"
             render={(props) => (
