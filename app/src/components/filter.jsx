@@ -20,7 +20,8 @@ class Filter extends Component {
     for (var c in catList) {
       var catName = catList[c];
       var catNameLbl = catName.substr(0,1).toUpperCase() + catName.substr(1);
-      catNameLbl = catNameLbl.replace("_", " ");
+
+       catNameLbl = catNameLbl.replace("_", " ");
       var rList = [];
       var countDict = filterInfo[catName];
       var catValList = Object.keys(countDict).sort();
@@ -29,7 +30,8 @@ class Filter extends Component {
         var catVal = catValList[j];
         var count = countDict[catVal]
         var combo = catName + "|" + catVal;
-        var catValLbl = catVal.substr(0,1).toUpperCase() + catVal.substr(1);
+        //var catValLbl = catVal.substr(0,1).toUpperCase() + catVal.substr(1);
+        var catValLbl = catVal;
         if (catName === "file_type"){
           catValLbl = catVal.toUpperCase();
         }
@@ -61,6 +63,12 @@ class Filter extends Component {
           <div id="filtercn" >
             {divList}
           </div>
+        <div className="filterbtnscn">
+            <button onClick={this.props.handleFilterReset}
+                className="btn btn-outline-secondary" style={btnStyle}>Reset</button>
+            <button onClick={this.props.handleFilterApply}
+                className="btn btn-outline-secondary" style={btnStyle}>Apply</button>
+        </div>
       </div>
     );
   }

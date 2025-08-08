@@ -35,6 +35,13 @@ class StaticPage extends Component {
         $(jqId).toggle();
     });
 
+    //if (this.props.pageId === "faq"){
+    //    window.location.href = "https://hivelab.biochemistry.gwu.edu/wiki/FDA-ARGOS_FAQs"
+    //}
+    //else if (this.props.pageId === "about"){
+    //    window.location.href = "https://hivelab.biochemistry.gwu.edu/wiki/About_Argos_DataBase"
+    //}
+
     var reqObj = {pageid:this.props.pageId};
     const requestOptions = { 
       method: 'POST',

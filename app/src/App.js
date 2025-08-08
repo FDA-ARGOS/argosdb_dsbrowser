@@ -18,8 +18,6 @@ import Footer from "./components/footer";
 import Gsd from "./components/gsd";
 
 
-
-
 class App extends Component {
 
   state = {
@@ -125,6 +123,14 @@ class App extends Component {
               <HistoryDetail bcoId={props.match.params.bcoId} dataVersion={props.match.params.dataVersion}  initObj={this.state.response.record}/>
             )}
           />
+          <Route 
+                path='/static/faq' 
+                component={() => {window.location.href = 'https://hivelab.biochemistry.gwu.edu/wiki/FDA-ARGOS_FAQs'; return null;}}
+          />
+          <Route
+                path='/static/about'
+                component={() => {window.location.href = 'https://hivelab.biochemistry.gwu.edu/wiki/About_Argos_DataBase'; return null;}}
+          />
           <Route
             path="/static/:pageId"
             render={(props) => (
@@ -146,7 +152,7 @@ class App extends Component {
           />
         </Switch>
       </Router>
-      <Footer />
+      <Footer initObj={this.state.response.record}/>
       </div>
     );
 

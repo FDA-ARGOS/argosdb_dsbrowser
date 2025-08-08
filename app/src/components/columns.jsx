@@ -25,28 +25,42 @@ export function getColumns(key){
       {
         field: 'id', 
         headerName: 'BCO ID', 
-        width: 120, 
+        width: 130, 
         headerClassName:"dgheader", 
+        cellClassName:"dgcell"
+      },
+      {
+        field: 'title',
+        headerName: 'BCO TITLE',
+        width: 230,
+        headerClassName:"dgheader",
+        cellClassName:"dgcell"
+      },
+      {
+        field: 'description',
+        headerName: 'DESCRIPTION',
+        width: 280,
+        headerClassName:"dgheader",
         cellClassName:"dgcell"
       },
       {
         field: 'filename',
         headerName: 'FILE NAME',
-        width: 300, 
+        width: 250, 
         headerClassName:"dgheader", 
         cellClassName:"dgcell" 
       },
       {
-        field: 'title',
-        headerName: 'BCO TITLE',
-        width: 300, 
-        headerClassName:"dgheader", 
-        cellClassName:"dgcell" 
+        field: 'status',
+        headerName: 'STATUS',
+        width: 120,
+        headerClassName:"dgheader",
+        cellClassName:"dgcell"
       },
       {
         field: 'details',
         headerName: 'DETAILS',
-        width: 300, 
+        width: 150, 
         headerClassName:"dgheader", 
         cellClassName:"dgcell",
         renderCell: (params) => (

@@ -1,0 +1,190 @@
+
+> app@0.1.0 build /data/shared/repos/dsviewer/app
+> react-scripts build
+
+Creating an optimized production build...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx browserslist@latest --update-db
+  Why you should do it regularly: https://github.com/browserslist/browserslist#browsers-data-updating
+Compiled with warnings.
+
+src/components/dataset_list.jsx
+  Line 2:8:     'Searchbox' is defined but never used           no-unused-vars
+  Line 143:9:   'pageCount' is assigned a value but never used  no-unused-vars
+  Line 147:9:   'endIdx' is assigned a value but never used     no-unused-vars
+  Line 168:18:  'i' is already defined                          no-redeclare
+
+src/components/dataset_page.jsx
+  Line 7:9:     'getColumns' is defined but never used        no-unused-vars
+  Line 9:16:    'useLocation' is defined but never used       no-unused-vars
+  Line 12:10:   'Markup' is defined but never used            no-unused-vars
+  Line 53:9:    'rowList' is assigned a value but never used  no-unused-vars
+  Line 104:9:   'rowList' is assigned a value but never used  no-unused-vars
+  Line 158:13:  Expected '===' and instead saw '=='           eqeqeq
+  Line 160:22:  Expected '===' and instead saw '=='           eqeqeq
+  Line 168:18:  'j' is already defined                        no-redeclare
+  Line 169:15:  'f' is already defined                        no-redeclare
+  Line 169:22:  Expected '===' and instead saw '=='           eqeqeq
+  Line 185:13:  Expected '===' and instead saw '=='           eqeqeq
+  Line 189:17:  'o' is already defined                        no-redeclare
+  Line 195:14:  'o' is already defined                        no-redeclare
+  Line 196:19:  'j' is already defined                        no-redeclare
+
+src/components/dataset_search.jsx
+  Line 177:9:   'pageCount' is assigned a value but never used       no-unused-vars
+  Line 181:9:   'endIdx' is assigned a value but never used          no-unused-vars
+  Line 183:13:  'filterHideFlag' is assigned a value but never used  no-unused-vars
+  Line 204:18:  'i' is already defined                               no-redeclare
+
+src/components/file_uploads.jsx
+  Line 146:13:  'tmpState' is already defined                                                                              no-redeclare
+  Line 200:14:  'i' is already defined                                                                                     no-redeclare
+  Line 201:11:  'obj' is already defined                                                                                   no-redeclare
+  Line 206:14:  'i' is already defined                                                                                     no-redeclare
+  Line 330:24:  'affOptions' was used before it was defined                                                                no-use-before-define
+  Line 360:15:  'tmpCn' is already defined                                                                                 no-redeclare
+  Line 364:21:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src/components/filter.jsx
+  Line 2:10:   'Markup' is defined but never used              no-unused-vars
+  Line 16:15:  'x' is assigned a value but never used          no-unused-vars
+  Line 58:9:   'iconStyle' is assigned a value but never used  no-unused-vars
+  Line 59:9:   'msgStyle' is assigned a value but never used   no-unused-vars
+
+src/components/footer.jsx
+  Line 2:10:   'SocialIcon' is defined but never used                                                                     no-unused-vars
+  Line 18:14:  'i' is already defined                                                                                     no-redeclare
+  Line 20:25:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+  Line 23:9:   's' is already defined                                                                                     no-redeclare
+
+src/components/form_editor.jsx
+  Line 4:8:    '$' is defined but never used  no-unused-vars
+  Line 59:13:  's' is already defined         no-redeclare
+  Line 66:14:  'i' is already defined         no-redeclare
+  Line 69:15:  's' is already defined         no-redeclare
+  Line 76:13:  's' is already defined         no-redeclare
+
+src/components/glycan_finder.jsx
+  Line 146:13:  'tmpState' is already defined                                                                              no-redeclare
+  Line 265:21:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src/components/gsd.jsx
+  Line 3:8:     'Loadingicon' is defined but never used       no-unused-vars
+  Line 5:10:    'Chart' is defined but never used             no-unused-vars
+  Line 8:10:    'Markup' is defined but never used            no-unused-vars
+  Line 10:9:    'sortReleaseList' is defined but never used   no-unused-vars
+  Line 15:5:    'verInfo' is assigned a value but never used  no-unused-vars
+  Line 119:29:  eval can be harmful                           no-eval
+
+src/components/header.jsx
+  Line 4:10:    'Form' is defined but never used         no-unused-vars
+  Line 4:16:    'FormControl' is defined but never used  no-unused-vars
+  Line 4:40:    'Button' is defined but never used       no-unused-vars
+  Line 4:61:    'NavItem' is defined but never used      no-unused-vars
+  Line 4:83:    'MenuItem' is defined but never used     no-unused-vars
+  Line 35:120:  No duplicate props allowed               react/jsx-no-duplicate-props
+
+src/components/history_detail.jsx
+  Line 7:10:  'Chart' is defined but never used  no-unused-vars
+  Line 9:8:   '$' is defined but never used      no-unused-vars
+
+src/components/history_list.jsx
+  Line 4:8:     'Searchbox' is defined but never used             no-unused-vars
+  Line 113:9:   'selectedVer' is assigned a value but never used  no-unused-vars
+  Line 117:56:  Unexpected string concatenation of literals       no-useless-concat
+
+src/components/static_page.jsx
+  Line 60:40:  Expected '===' and instead saw '=='  eqeqeq
+
+src/components/table.jsx
+  Line 2:10:  'Link' is defined but never used                   no-unused-vars
+  Line 4:8:   'Typography' is defined but never used             no-unused-vars
+  Line 5:20:  'GridColDef' is defined but never used             no-unused-vars
+  Line 5:32:  'GridValueGetterParams' is defined but never used  no-unused-vars
+
+src/components/util.jsx
+  Line 1:8:     '$' is defined but never used                                                                              no-unused-vars
+  Line 161:9:   img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+  Line 221:14:  'i' is already defined                                                                                     no-redeclare
+  Line 222:13:  'ordr' is already defined                                                                                  no-redeclare
+  Line 237:46:  Style prop value must be an object                                                                         react/style-prop-object
+  Line 242:14:  'j' is already defined                                                                                     no-redeclare
+  Line 244:50:  Style prop value must be an object                                                                         react/style-prop-object
+  Line 250:19:  Style prop value must be an object                                                                         react/style-prop-object
+  Line 283:9:   'em' is already defined                                                                                    no-redeclare
+  Line 364:9:   'sThree' is assigned a value but never used                                                                no-unused-vars
+  Line 391:9:   'divId' is already defined                                                                                 no-redeclare
+  Line 392:9:   'btnId' is already defined                                                                                 no-redeclare
+  Line 425:11:  'spanList' is already defined                                                                              no-redeclare
+  Line 431:15:  'childPathId' is already defined                                                                           no-redeclare
+  Line 460:16:  'i' is already defined                                                                                     no-redeclare
+  Line 463:13:  'childPathId' is already defined                                                                           no-redeclare
+  Line 466:20:  'j' is already defined                                                                                     no-redeclare
+  Line 475:11:  'spanList' is already defined                                                                              no-redeclare
+  Line 478:13:  'childPropName' is already defined                                                                         no-redeclare
+  Line 479:13:  'childFormObj' is already defined                                                                          no-redeclare
+  Line 480:13:  'childPathId' is already defined                                                                           no-redeclare
+  Line 481:13:  'childPropValue' is already defined                                                                        no-redeclare
+  Line 487:13:  'tmpEm' is already defined                                                                                 no-redeclare
+  Line 497:15:  'randStr' is already defined                                                                               no-redeclare
+  Line 498:15:  'childPropName' is already defined                                                                         no-redeclare
+  Line 499:15:  'childPathId' is already defined                                                                           no-redeclare
+  Line 501:15:  'childPropType' is already defined                                                                         no-redeclare
+  Line 511:17:  'tmpEm' is already defined                                                                                 no-redeclare
+  Line 518:13:  'sTwo' is assigned a value but never used                                                                  no-unused-vars
+  Line 526:13:  'divId' is already defined                                                                                 no-redeclare
+  Line 527:13:  'btnId' is already defined                                                                                 no-redeclare
+  Line 540:11:  'divId' is already defined                                                                                 no-redeclare
+  Line 541:11:  'btnId' is already defined                                                                                 no-redeclare
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+File sizes after gzip:
+
+  326.71 KB        build/static/js/2.d0bac1eb.chunk.js
+  22.53 KB         build/static/css/2.455652b6.chunk.css
+  14.55 KB (-3 B)  build/static/js/main.1f7a4d13.chunk.js
+  1.62 KB          build/static/js/3.3ab2fe13.chunk.js
+  1.16 KB          build/static/js/runtime-main.e1c23cd2.js
+  556 B            build/static/css/main.a617e044.chunk.css
+
+The project was built assuming it is hosted at /.
+You can control this with the homepage field in your package.json.
+
+The build folder is ready to be deployed.
+You may serve it with a static server:
+
+  npm install -g serve
+  serve -s build
+
+Find out more about deployment here:
+
+  https://cra.link/deployment
+
+Sending build context to Docker daemon    917MB
+
+Step 1/11 : FROM nginx:1.21.0-alpine as production
+ ---> a6eb2a334a9f
+Step 2/11 : ENV NODE_ENV production
+ ---> Using cache
+ ---> a85f1b855535
+Step 3/11 : RUN mkdir -p /data/shared/argosdb
+ ---> Using cache
+ ---> 4398970ce41f
+Step 4/11 : RUN ln -s /data/shared/argosdb /usr/share/nginx/html/ln2data
+ ---> Using cache
+ ---> f325f1c422dd
+Step 5/11 : RUN ln -s /data/shared/argosdb/releases /usr/share/nginx/html/ln2releases
+ ---> Using cache
+ ---> bfe1bc9aed73
+Step 6/11 : RUN ln -s /data/shared/argosdb/downloads /usr/share/nginx/html/ln2downloads
+ ---> Using cache
+ ---> e334ea8fee8b
+Step 7/11 : RUN ln -s /data/shared/argosdb/releases/ftp /usr/share/nginx/html/ftp
+ ---> Using cache
+ ---> 49a27ae34e3b
+Step 8/11 : COPY ./build /usr/share/nginx/html
+Error processing tar file(exit status 1): write /usr/share/nginx/html/static/css/2.455652b6.chunk.css.map: no space left on device
+430de8f80eea
+2fbbf5193138f7acac8ce588a18b781bcaab4443e8531061c5accbd6f02b9178

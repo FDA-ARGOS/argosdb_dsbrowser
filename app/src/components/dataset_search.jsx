@@ -31,8 +31,20 @@ class DatasetSearch extends Component {
   };
 
   componentDidMount() {
-  
-    var reqObj = {}
+
+    const queryParameters = new URLSearchParams(window.location.search);
+    const searchquery = queryParameters.get("query");
+    if (searchquery !== null){
+        var tmpState = this.state;
+        tmpState.searchquery = searchquery;
+        this.setState(tmpState);
+        this.handleSearch();
+        return;
+    }
+    
+
+
+    var reqObj = {};  
     const requestOptions = { 
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -78,10 +90,12 @@ class DatasetSearch extends Component {
       this.handleSearch();
     }
   }
- 
+
+
+
 
    handleSearch = () => {
-    
+
     var queryValue = ($("#query").val() === undefined ? this.state.searchquery : $("#query").val());
     var reqObj = {query:queryValue};
 
@@ -108,6 +122,7 @@ class DatasetSearch extends Component {
             tmpState.dialog.msg = result.error;
           }
           else{
+            //alert("/results/" + result.list_id);
             window.location.href = "/results/" + result.list_id;
           }
           this.setState(tmpState);
@@ -137,7 +152,7 @@ class DatasetSearch extends Component {
     };
 
     handleFilterIcon = () => {
-        $("#filtercn").toggle();
+        $(".filterboxwrapper").toggle();
     };
 
 
@@ -193,10 +208,12 @@ class DatasetSearch extends Component {
                 var f = (tableCols[j]["field"] === "id" ? idField : tableCols[j]["field"])
                 o[tableCols[j]["field"]] = obj[f]
             }
+            o["status"] = obj["categories"]["status"][0].toLowerCase();
             o["details"] =  {"bcoid":o.id, "label":" ... view details"}
             o["details"]["rowlist"] = ("rowlist" in obj ? obj["rowlist"] : []);
             tableRows.push(o)
         }
+
 
 
         return (
@@ -209,7 +226,10 @@ class DatasetSearch extends Component {
                         onKeyPress={this.handleKeyPress}
                     />
                 </div>
-                <div className="filterboxwrapper" style={{display:filterHideFlag}}>
+               
+                <div className="material-icons rightblock filtericoncn" onClick={this.handleFilterIcon}>tune</div>
+                <div className="statscn"> <Markup content={resultSummary}/> </div>
+                <div className="filterboxwrapper">
                     <Filter
                         filterinfo={filterInfo}
                         filterlist={this.state.filterlist}
@@ -218,7 +238,6 @@ class DatasetSearch extends Component {
                         handleFilterApply = {this.handleFilterApply}
                     />
                 </div>
-                <div className="statscn"><Markup content={resultSummary}/></div>
                 <div className="searchresultscn">
                     <Tableview cols={tableCols} rows={tableRows}/>
                 </div>

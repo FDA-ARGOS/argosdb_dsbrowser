@@ -13,12 +13,18 @@ import { Markup } from 'interweave';
 import $ from "jquery";
 import {sortReleaseList} from "./util";
 
+import download from "downloadjs";
+
+
+
+
 var verInfo = {};
 
 class DatasetPage extends Component {
   
   state = {
     ver:"",
+    bco:{},
     tabidx: this.props.rowList.length > 0 ? "resultview" : "contentview",
     dialog:{
       status:false, 
@@ -66,29 +72,73 @@ class DatasetPage extends Component {
     const svcUrl = LocalConfig.apiHash.dataset_detail;
 
 
-    fetch(svcUrl, requestOptions)
-      .then((res) => res.json())
-      .then(
+    fetch(svcUrl, requestOptions).then((res) => res.json()).then(
         (result) => {
-          var tmpState = this.state;
-          tmpState.response = result;
-          tmpState.isLoaded = true;          
-          if (tmpState.response.status === 0){
-            tmpState.dialog.status = true;
-            tmpState.dialog.msg = tmpState.response.error;
-          }
-          this.setState(tmpState);
-          //console.log("Request:",svcUrl);
-          //console.log("Ajax response:", result);
+            //console.log("Request:",svcUrl);
+            //console.log("Ajax response:", result);
+            var tmpState = this.state;
+            tmpState.response = result;
+            tmpState.bco = result.record.bco;
+            tmpState.isLoaded = true;          
+            if (tmpState.response.status === 0){
+                tmpState.dialog.status = true;
+                tmpState.dialog.msg = tmpState.response.error;
+            }
+            this.setState(tmpState);
+        },
+        (error) => { 
+            this.setState({isLoaded: true,error,});
+        }
+    );
+
+  }
+
+ handleDownloadBco = (e) => {
+    e.preventDefault();
+    var buffer = JSON.stringify(this.state.bco, null, 2);
+    download(new Blob([buffer]), this.props.bcoId + ".json", "text/plain");
+ }
+
+ handleDownloadMatchedRecords = (e) => {
+    e.preventDefault();
+    var rowList = (this.props.rowList === undefined ? [] : this.props.rowList);
+    var reqObj = {
+      bcoid:this.props.bcoId,
+      rowlist:this.props.rowList,
+      dataversion:this.props.initObj.dataversion
+    };
+    const requestOptions = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reqObj)
+    };
+    const svcUrl = LocalConfig.apiHash.dataset_download;
+    fetch(svcUrl, requestOptions).then((res) => res.json()).then(
+        (result) => {
+            //console.log("Request:",svcUrl);
+            //console.log("DDDDD:", result);
+            if (result.status === 0){
+                var tmpState = this.state; 
+                tmpState.isLoaded = true;
+                tmpState.dialog.status = true;
+                tmpState.dialog.msg = result.error;
+                this.setState(tmpState);
+            }
+            else{
+                var buffer = "";
+                for (var i in result.rowlist){
+                    var row = result.rowlist[i];
+                    buffer += row.join("\t") + "\n";
+                }
+                download(new Blob([buffer]), "matched_records.tsv", "text/plain");
+            }
         },
         (error) => {
-          this.setState({
-            isLoaded: true,
-            error,
-          });
+            this.setState({isLoaded: true,error,});
         }
-      );
-  }
+    );   
+
+ }
 
 
   handleTitleClick = (e) => {
@@ -99,32 +149,37 @@ class DatasetPage extends Component {
   };
 
 
-  getTableView = (tableData) => {
 
+  getTableView = (tableData) => {
+  
     var tableCols = [];
     var tableRows = [];
+    var idx = 0;
     for (var i in tableData){
       var row =  tableData[i];
       if (i == 0){
-        for (var j in row){
-          var f = (j == 0 ? "id" : row[j]);
-          tableCols.push({
-              field:f, headerName:f, minWidth:200, headerClassName:"dgheader",
-              cellClassName:"dgcell"});
-        }
-      }
+         var o  = {field:"id", headerName:"row_idx", minWidth:80,headerClassName:"dgheader",cellClassName:"dgcell"};
+         tableCols.push(o);
+         for (var j in row){
+             var f = (row[j] != "id" ? row[j] : "id_renamed");
+             var o  = {field:f, headerName:f, minWidth:225,headerClassName:"dgheader",cellClassName:"dgcell"};
+            tableCols.push(o)
+         }  
+      }  
       else{
-        var o = {}
-        for (var j in row){
-          var f = (j == 0 ? "id" : tableData[0][j]);
-          o[f] = row[j];
-        }
-        tableRows.push(o)
-      }
-    }
+         idx += 1;
+         var o = {"id":idx.toString()};
+         for (var j in row){
+            var f = (tableData[0][j] != "id" ? tableData[0][j] : "id_renamed");
+            o[f] = row[j];
+         }  
+         tableRows.push(o)
+      }  
+    } 
+    //console.log("cols-1",tableCols);
+    //console.log("rows-1",tableRows);
     return (<Tableview cols={tableCols} rows={tableRows}/>);
-  }
-
+  } 
 
 
   render() {
@@ -139,17 +194,34 @@ class DatasetPage extends Component {
     const historyObj = ("record" in resObj ? resObj.record.history : undefined);
   
 
+    var bcoStatus = ""
+    var bcoStatusCnStyle = {fontSize:"23px",color:"red",fontWeight:"bold",margin:"0px 0px 0px 0px"};
+    if ("categories" in extractObj){
+        if ("status" in extractObj["categories"]){
+            var s = extractObj["categories"]["status"][0].toLowerCase();
+            if (s.indexOf("retired") !== -1){
+                bcoStatus = "Caution! retired dataset."
+                bcoStatusCnStyle["margin"] = "40px 0px 0px 0px"
+            }
+        }
+    }
+
     var readMe = (extractObj !== undefined ? extractObj.readme : undefined); 
     var downloadUrl = (extractObj !== undefined ? extractObj.downloadurl : undefined);
     var bcoTitle = (extractObj !== undefined ? extractObj.title : undefined);
-    var bcoDescription = (extractObj !== undefined ? extractObj.description : undefined);
+    //var bcoDescription = (extractObj !== undefined ? extractObj.description : undefined);
+    var bcoDescription = "";
+    if (bcoObj !== undefined){
+        bcoDescription = bcoObj["usability_domain"].join(" ");
+    }
+
 
     var tabHash = {};
     if (this.props.rowList.length > 0){
       tabHash["resultview"] = {title:"Matched Records", cn:""};
       if (extractObj !== undefined){
         if(extractObj.resultdata.type === "table"){
-          tabHash.resultview.cn = this.getTableView(extractObj.resultdata.data);
+          tabHash.resultview.cn = (<div>{this.getTableView(extractObj.resultdata.data)}</div>);
         }
         else{
           tabHash.resultview.cn = (
@@ -176,15 +248,17 @@ class DatasetPage extends Component {
       cn:(<pre style={{whiteSpace:"pre-wrap"}}>{JSON.stringify(bcoObj, null, 4)}</pre>)
     };
     tabHash["readme"] = {title:"README",cn:(<pre>{readMe}</pre>)};
-    tabHash["downloads"] = {
-          title:"DOWNLOADS",
-          cn:(
-            <ul style={{margin:"20px 0px 100px 20px"}}>
-              <li><Link to={downloadUrl} className="reglink" target="_">
-                Download dataset file</Link></li>
-            </ul>
-          )
+
+
+    var downloadItems = [];
+    downloadItems.push(<li><Link to={"#"} className="reglink" onClick={this.handleDownloadBco}>Download BCO</Link></li>);
+    if (this.props.rowList.length > 0) {
+        downloadItems.push(<li><Link to={"#"} className="reglink" onClick={this.handleDownloadMatchedRecords}>Download matched records</Link></li>);
+
     }
+    downloadItems.push(<li><Link to={downloadUrl} className="reglink" target="_">Download dataset file</Link></li>);
+    tabHash["downloads"] = {title:"DOWNLOADS",cn:(<ul style={{margin:"20px 0px 100px 20px"}}>{downloadItems}</ul>)};
+
 
     var tabTitleList= [];
     var tabContentList = [];
@@ -262,6 +336,7 @@ class DatasetPage extends Component {
           <span>{verSelector}</span><br/>
           <span style={{fontWeight:"bold"}}>{bcoTitle}</span><br/>
           <span>{bcoDescription}</span><br/>
+          <span style={bcoStatusCnStyle}>{bcoStatus}</span><br/>
         </div>
 
         <div className="leftblock" 
