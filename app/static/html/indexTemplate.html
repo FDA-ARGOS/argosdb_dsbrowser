@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirecting...</title>
+  <script>
+    const accessions = [
+      "GCF_019930925.1",
+      "GCF_001559035.2",
+    ];
+
+    const baseUrl = "https://www.ncbi.nlm.nih.gov/datasets/genome/";
+    const query = "?accession=" + encodeURIComponent(accessions.join(","));
+    const fullUrl = baseUrl + query;
+
+    window.location.href = fullUrl;
+  </script>
+</head>
+<body>
+  <p>Redirecting to NCBI dataset page...</p>
+</body>
+</html>
