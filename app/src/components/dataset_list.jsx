@@ -1,209 +1,162 @@
-import React, { Component } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import $ from "jquery";
+import "datatables.net-dt/css/jquery.dataTables.css";
+import "datatables.net";
 import Searchbox from "./search_box";
 import Filter from "./filter";
-import { filterObjectList} from './util';
+import { filterObjectList } from "./util";
 import * as LocalConfig from "./local_config";
 import Loadingicon from "./loading_icon";
-import Alertdialog from './dialogbox';
-import $ from "jquery";
-import Tableview from "./table";
-import {getColumns} from "./columns";
-import { Markup } from 'interweave';
+import Alertdialog from "./dialogbox";
+import { getColumns } from "./columns";
+import { Markup } from "interweave";
 
-
-class DatasetList extends Component {  
-  
-  state = {
-    searchquery:"",
+const DatasetList = ({ listId }) => {
+  const tableRef = useRef(null);
+  const [state, setState] = useState({
+    isLoaded: false,
+    objlist: [],
+    statobj: {},
     filterlist: [],
-    objlist:[],
-    statobj:{},
-    pageIdx:1,
-    pageBatchSize:5,
-    pageStartIdx:1,
-    pageEndIdx:5,
-    dialog:{
-      status:false, 
-      msg:""
-    }
-  };
+    searchquery: "",
+    dialog: { status: false, msg: "" }
+  });
 
-  componentDidMount() {
-    this.handleGetResults();
-  }
-
-
-  handleDialogClose = () => {
-    var tmpState = this.state;
-    tmpState.dialog.status = false;
-    this.setState(tmpState);
-  }
-
-  
-
-   handleGetResults = () => {
-    var reqObj = {list_id:this.props.listId};
-
-    this.handleFilterReset();
-
-    var tmpState = this.state;
-    tmpState.objlist = [];
-    tmpState.isLoaded = false;
-    this.setState(tmpState);
-
-    const requestOptions = { 
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(reqObj)
+  useEffect(() => {
+    const fetchData = async () => {
+      const reqObj = { list_id: listId };
+      const svcUrl = LocalConfig.apiHash.dataset_list;
+      try {
+        const res = await fetch(svcUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(reqObj)
+        });
+        const result = await res.json();
+        if (result.status === 0) {
+          setState((prev) => ({
+            ...prev,
+            dialog: { status: true, msg: result.error },
+            isLoaded: true
+          }));
+        } else {
+          setState((prev) => ({
+            ...prev,
+            objlist: result.recordlist,
+            statobj: result.stats,
+            searchquery: result.searchquery,
+            isLoaded: true
+          }));
+        }
+      } catch (error) {
+        setState((prev) => ({ ...prev, isLoaded: true, error }));
+      }
     };
-    const svcUrl = LocalConfig.apiHash.dataset_list;
-    console.log("API:", svcUrl);
-    console.log("REQ:", reqObj);
+    fetchData();
+  }, [listId]);
 
-    fetch(svcUrl, requestOptions)
-      .then((res) => res.json())
-      .then(
-        (result) => {
-          console.log("RES:", result);
-          var tmpState = this.state;
-          tmpState.isLoaded = true;          
-          if (result.status === 0){
-            tmpState.dialog.status = true;
-            tmpState.dialog.msg = result.error;
-          }
-          tmpState.objlist = result.recordlist;
-          tmpState.statobj = result.stats;
-          tmpState.searchquery = result.searchquery;
-          this.setState(tmpState);
-        },
-        // Note: it's important to handle errors here
-        // instead of a catch() block so that we don't swallow
-        // exceptions from actual bugs in components.
-        (error) => {
-          this.setState({
-            isLoaded: true,
-            error,
-          });
-        }
-      );
-  }
+  useEffect(() => {
+    if (!state.isLoaded || state.objlist.length === 0) return;
 
+    const tableCols = getColumns("tableone");
+    const passedObjList = filterObjectList(state.objlist, state.filterlist).passedobjlist;
 
-  handleFilterReset = () => {
-    $('input[name="filtervalue"]:checkbox:checked').prop("checked", false);
-    this.setState({ filterlist: [] });
-  };
+    const tableRows = passedObjList.map((obj) => {
+      const row = {};
+      tableCols.forEach((col) => {
+        const field = col.field === "id" ? "bcoid" : col.field;
+        row[col.field] = obj[field];
+      });
+      row.details = {
+        bcoid: row.id,
+        label: "... view details",
+        rowlist: obj.rowlist || []
+      };
+      return row;
+    });
 
-  handleFilterApply = () => {
-    var tmpList = $('input[name="filtervalue"]:checkbox:checked')
-      .map(function () {return $(this).val();}).get(); // <----
-    this.setState({ filterlist: tmpList });
-    
-  };
+    const formatDetails = (d) => {
+      if (!d.details?.rowlist?.length) {
+        return `<div style="padding:10px;">No extra details available.</div>`;
+      }
+      const rowsHtml = d.details.rowlist
+        .map(
+          (r) => `
+        <tr>
+          <td>${r.name || ""}</td>
+          <td>${r.value || ""}</td>
+          <td>${r.notes || ""}</td>
+        </tr>`
+        )
+        .join("");
+      return `
+        <table class="child-table" cellpadding="5" cellspacing="0" border="0" style="margin-left:50px;">
+          <thead>
+            <tr><th>Name</th><th>Value</th><th>Notes</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    };
 
-  handleFilterIcon = () => {
-    $(".filterboxwrapper").toggle();
-  };
+    const table = $(tableRef.current).DataTable({
+      data: tableRows,
+      columns: [
+        { className: "dt-control", orderable: false, data: null, defaultContent: "" },
+        ...tableCols.map((col) => ({
+          title: col.label || col.field,
+          data: col.field
+        }))
+      ],
+      order: [[1, "asc"]]
+    });
 
+    $(tableRef.current).on("click", "tbody td.dt-control", function () {
+      const tr = $(this).closest("tr");
+      const row = table.row(tr);
 
-    handleKeyPress = (e) => {
-        if(e.key === "Enter"){
-            e.preventDefault();
-            this.handleSearch();
-        }
-    }
-      
-    
-    handleSearch = () => {
-        window.location.href = "/";
-    }
+      if (row.child.isShown()) {
+        row.child.hide();
+        tr.removeClass("shown");
+      } else {
+        row.child(formatDetails(row.data())).show();
+        tr.addClass("shown");
+      }
+    });
 
+    return () => {
+      table.destroy(true);
+    };
+  }, [state.isLoaded, state.objlist, state.filterlist]);
 
+  if (!state.isLoaded) return <Loadingicon />;
+  if (state.dialog.status)
+    return <Alertdialog dialog={state.dialog} onClose={() => setState((s) => ({ ...s, dialog: { status: false, msg: "" } }))} />;
 
-    render() {
+  const resultSummary =
+    "total" in state.statobj
+      ? `<b>${state.statobj.total}</b> datasets found.`
+      : "";
 
-        if (this.state.isLoaded === false){
-            return <Loadingicon/>
-        }
-        if (this.state.dialog.status === true){
-            return (<div><Alertdialog dialog={this.state.dialog} onClose={this.handleDialogClose}/></div>);
-        }
-        
+  return (
+    <div>
+      <div className="searchboxwrapper">
+        <div style={{ textAlign: "center" }}>
+          Search results for `{state.searchquery}`,<br />
+          <a href="/">Click Here</a> to Reset Search
+        </div>
+      </div>
 
-        var filObjOne = filterObjectList(this.state.objlist, this.state.filterlist);
-        var passedObjList = filObjOne.passedobjlist;
-        var passedCount = passedObjList.length;
-        //var filterInfo = filObjOne.filterinfo;
-    
-        var filObjTwo = filterObjectList(passedObjList, []);
-        var filterInfo = filObjTwo.filterinfo;
+      <div className="statscn">
+        <Markup content={resultSummary} />
+      </div>
 
-        var batchSize = 20;
-        var pageCount = parseInt(passedObjList.length/batchSize) + 1;
-        pageCount = (this.state.objlist.length > 0 ? pageCount : 0);
-
-        var startIdx = batchSize * (parseInt(this.state.pageIdx) - 1) + 1;
-        var endIdx = startIdx + batchSize;
-        endIdx = (endIdx > passedCount ? passedCount : endIdx);
-
-        var tmpList = [];
-        for (var i in this.state.filterlist){
-            var h = "<b>" + this.state.filterlist[i].split("|")[1] + "</b>";
-            tmpList.push(h);
-        }
-        var resultSummary = ""
-        if ("total" in this.state.statobj){
-            resultSummary = "<b>" + this.state.statobj.total + "</b> datasets found";
-            if (tmpList.length > 0){
-                resultSummary += ", <b>" + passedObjList.length + "</b> shown after filters: ";
-                resultSummary += tmpList.join("', '")
-            }
-            resultSummary += ".";
-        }
-
-        var tableId = "tableone";
-        var idField = "bcoid";
-        var tableCols = getColumns(tableId);
-        var tableRows = [];
-        for (var i in passedObjList){
-            var obj = passedObjList[i];
-            var o = {};
-            for (var j in tableCols){
-                var f = (tableCols[j]["field"] === "id" ? idField : tableCols[j]["field"])
-                o[tableCols[j]["field"]] = obj[f]
-            }
-            o["details"] =  {"bcoid":o.id, "label":" ... view details"}
-            o["details"]["rowlist"] = ("rowlist" in obj ? obj["rowlist"] : []);
-            tableRows.push(o)
-        }
-
-        return (
-            <div>
-                <div className="searchboxwrapper">
-                    <div style={{display:"block", textAlign:"center"}}>
-                        Search results for `{this.state.searchquery}`,<br/>
-                        <a href="/">Click Here</a> to Reset Search
-                    </div>
-                </div>
-               
-                <div className="material-icons rightblock filtericoncn" onClick={this.handleFilterIcon}>tune</div>
-                <div className="statscn"> <Markup content={resultSummary}/> </div>
-
-                <div className="filterboxwrapper" >
-                    <Filter
-                        filterinfo={filterInfo}
-                        filterlist={this.state.filterlist}
-                        resultcount={this.state.objlist.length}
-                        resultSummary={resultSummary}
-                        handleFilterApply = {this.handleFilterApply}
-                    />
-                </div>
-                <div className="searchresultscn">
-                    <Tableview cols={tableCols} rows={tableRows}/>
-                </div>
-            </div>
-        );
-  }
-}
+      <div className="searchresultscn">
+        <table ref={tableRef} className="display" style={{ width: "100%" }}></table>
+      </div>
+    </div>
+  );
+};
 
 export default DatasetList;
+

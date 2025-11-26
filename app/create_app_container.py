@@ -5,6 +5,18 @@ import glob
 import json
 import subprocess
 
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+# Ensure this script is run from the right directory (I changed directories in wrap.sh previously) - JGK
+APP_DIR = Path(__file__).resolve().parent
+os.chdir(APP_DIR)
+
+print(f"[create_app_container] Working directory: {os.getcwd()}", file=sys.stderr)
+
+
 __version__="1.0"
 __status__ = "Dev"
 
@@ -37,7 +49,7 @@ def create_docker_file(prj):
         ,"COPY ./static/html/staphylococcus/ /usr/share/nginx/html/staphylococcus/"
         ,"COPY ./static/html/viruses/ /usr/share/nginx/html/viruses/"
         ,"COPY nginx.conf /etc/nginx/conf.d/default.conf"
-        ,"COPY nginx.conf /etc/nginx/conf.d/default.conf"
+#        ,"COPY nginx.conf /etc/nginx/conf.d/default.conf"
         ,"EXPOSE 80"
         ,"CMD [\"nginx\", \"-g\", \"daemon off;\"]"
     ]
@@ -48,7 +60,11 @@ def create_docker_file(prj):
 ###############################
 def main():
 
-    
+    # Ensure cwd is the repository root -- commented this out because I'm using a different method - JGK
+#    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+#    os.chdir(repo_root)
+#    print("Working directory:", os.getcwd(), flush=True)
+
     usage = "\n%prog  [options]"
     parser = OptionParser(usage,version="%prog version___")
     parser.add_option("-s","--server",action="store",dest="server",help="dev/tst/beta/prd")
@@ -62,7 +78,7 @@ def main():
     server = options.server
 
 
-    config_obj = json.loads(open("./conf/config.json", "r").read())
+    config_obj = json.loads(open("conf/config.json", "r").read())
 
     image = "dsviewer_app_%s" % (server) 
     container = "running_" + image
@@ -79,13 +95,33 @@ def main():
     create_docker_file("argosdb")
 
     cmd_list = []
-    if os.path.isdir(data_path) == False:
-        cmd_list.append("mkdir -p %s" % (data_path))
+    if not os.path.isdir(data_path):
+        cmd_list.append(f"mkdir -p {data_path}")
 
-    cmd = "npm run build"
-    cmd_list.append(cmd)
-    cmd = "docker build --pull --no-cache -t %s ." % (image)
-    cmd_list.append(cmd)
+    # 1) Build statistics – scripts directory is one level up from app/
+    cmd_list.append("node ../scripts/build_stats.js")
+
+    # 2) Install Node deps (ci if possible, otherwise install)
+    cmd_list.append("npm ci || npm install")
+
+    # 3) Build the React app from app/
+    cmd_list.append("npm run build")
+
+    # 4) Build the Docker image, with context = app/ (current directory)
+    cmd_list.append(f"docker build --pull --no-cache -t {image} .")
+
+#    cmd_list = []
+#    if os.path.isdir(data_path) == False:
+#        cmd_list.append("mkdir -p %s" % (data_path))
+
+#    cmd = "node scripts/build_stats.js"
+#    cmd_list.append(cmd)
+#    "npm --prefix app ci || npm --prefix app install"
+#    cmd_list.append(cmd)
+#    cmd = "npm --prefix app run build"
+#    cmd_list.append(cmd)
+#    cmd = "docker build --pull --no-cache -t %s ." % (image)
+#    cmd_list.append(cmd)
 
     for c in [container]:
         cmd = "docker ps --all |grep %s" % (c)

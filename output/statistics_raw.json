@@ -1,0 +1,28 @@
+{
+  "genus": {
+    "Escherichia": 12,
+    "Staphylococcus": 18,
+    "Klebsiella": 9
+  },
+  "kingdom": {
+    "Bacteria": 32,
+    "Viruses": 5,
+    "Fungi": 1
+  },
+  "location": {
+    "USA": 15,
+    "China": 8,
+    "India": 7
+  },
+  "host": {
+    "Human": 25,
+    "Animal": 6,
+    "Environment": 7
+  },
+  "sample_type": {
+    "blood": 12,
+    "feces": 8,
+    "respiratory": 10
+  }
+}
+

@@ -13,10 +13,11 @@ from .dataset import api as dataset_api
 
 def create_app():
     app = Flask(__name__, instance_relative_config=True)
+    app.url_map.strict_slashes = False
     #CORS(app, supports_credentials=True)
     CORS(app)
 
-    api = Api(app, version='1.0', title='GlyGen Dataset APIs', description='Documentation for the GlyGen Dataset APIs',)
+    api = Api(app, version='1.0', title='ArgosDB Dataset APIs', description='Documentation for the ArgosDB Dataset APIs',)
     api.add_namespace(dataset_api)
 
     try:

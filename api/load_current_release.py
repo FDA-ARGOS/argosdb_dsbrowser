@@ -19,6 +19,21 @@ def write_progress_msg(msg, flag):
     return
 
 
+def load_status_dict(jsondb_dir):
+
+    status_dict = {}
+    file_list = glob.glob(jsondb_dir + "/bcodb/*.json")
+    for in_file in file_list:
+        bco_id = in_file.split("/")[-1].replace(".json", "")
+        doc = json.load(open(in_file))
+        if "extension_domain" in doc:
+            for obj in doc["extension_domain"]:
+                if "dataset_extension" in obj:
+                    if "dataset_categories" in obj["dataset_extension"]:
+                        for o in obj["dataset_extension"]["dataset_categories"]:
+                            if o["category_name"].lower() == "status":
+                                status_dict[bco_id] = o["category_value"].lower()
+    return status_dict
 
 
 ###############################
@@ -48,10 +63,12 @@ def main():
     mongo_port = config_obj["dbinfo"]["port"][server]
     
     host = "mongodb://127.0.0.1:%s" % (mongo_port)
-    #rel_dir = config_obj["data_path"] + "/releases/data/"
-    rel_dir = "/data/shared/glygen/releases/data/"
+    rel_dir = config_obj["data_path"] + "/releases/data/"
     jsondb_dir = rel_dir + "/v-%s/jsondb/" % (ver)
     
+
+    status_dict = load_status_dict(jsondb_dir)
+
 
     coll_list = []
     if options.coll != None:
@@ -62,20 +79,20 @@ def main():
             coll_list.append("c_" + d[:-2])
 
 
+    db_name = config_obj["dbinfo"]["dbname"]
+    db_user, db_pass = config_obj["dbinfo"][db_name]["user"], config_obj["dbinfo"][db_name]["password"]
 
-    glydb_user, glydb_pass = config_obj["dbinfo"]["glydb"]["user"], config_obj["dbinfo"]["glydb"]["password"]
-    glydb_db =  config_obj["dbinfo"]["glydb"]["db"]
 
     try:
         client = pymongo.MongoClient(host,
-            username=glydb_user,
-            password=glydb_pass,
-            authSource=glydb_db,
+            username=db_user,
+            password=db_pass,
+            authSource=db_name,
             authMechanism='SCRAM-SHA-1',
             serverSelectionTimeoutMS=10000
         )
         client.server_info()
-        dbh = client[glydb_db]
+        dbh = client[db_name]
         for coll in coll_list:
             log_file = "logs/%s_loading_progress.txt" % (coll)
             msg = "\n ... started loading %s " % (coll)
@@ -89,13 +106,19 @@ def main():
             if coll in ["c_extract", "c_bco", "c_history"]:
                 coll = "%s_v-%s" % (coll, ver)
             
-            #res = dbh[coll].delete_many({})
-            res = dbh[coll].drop()
+            res = dbh[coll].delete_many({})
+            #res = dbh[coll].drop()
             for subdir in subdir_list:
                 s_d = subdir.split("/")[-1] 
                 file_list = glob.glob(subdir + "/*.json")
                 nrecords, ntotal = 0, len(file_list)
                 for in_file in sorted(file_list):
+                    file_name = in_file.split("/")[-1].split(".")[0]
+                    if coll == "c_records":
+                        file_name = in_file.split("/")[-2]
+                    if file_name in status_dict:
+                        if status_dict[file_name] in ["retired"]:
+                            continue
                     doc = json.loads(open(in_file, "r").read())
                     if "_id" in doc:
                         doc.pop("_id")

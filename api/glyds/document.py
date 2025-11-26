@@ -37,6 +37,7 @@ def get_one(req_obj):
         data_ver = req_obj["dataversion"] if "dataversion" in req_obj else init_obj["dataversion"]
         if coll_name in  ["c_extract", "c_bco", "c_history"]:
             coll_name += "_v-%s" % (data_ver)
+    
 
         res_obj = {"status":1}
         doc = {}
@@ -255,4 +256,11 @@ def get_ver_list(bco_id):
         res_obj =  log_error(traceback.format_exc())
 
     return res_obj
+
+
+
+
+
+
+
 

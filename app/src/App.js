@@ -17,6 +17,7 @@ import Header from "./components/header";
 import Footer from "./components/footer";
 import Gsd from "./components/gsd";
 
+import StatisticsPage from './pages/Statistics';
 
 class App extends Component {
 
@@ -136,14 +137,17 @@ class App extends Component {
             render={(props) => (
               <StaticPage pageId={props.match.params.pageId}  initObj={this.state.response.record}/>
             )}
-        />
-        <Route
+          />
+	  <Route
+	    path="/overview" component={StatisticsPage}
+	  />
+	  <Route
             path="/:bcoId"
             render={(props) => (
               <RecordList bcoId={props.match.params.bcoId} initObj={this.state.response.record}/>
             )}
-        />
-        <Route
+          />
+          <Route
             exact
             path="/"
             render={(props) => (

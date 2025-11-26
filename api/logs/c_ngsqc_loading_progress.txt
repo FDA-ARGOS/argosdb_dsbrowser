@@ -1,0 +1,7 @@
+
+ ... started loading c_ngsqc  [2025-10-03 10:02:57.297160]
+ ... loaded 1000/4990 documents to c_ngsqc (from ngsqcdb) [2025-10-03 10:02:58.405862]
+ ... loaded 2000/4990 documents to c_ngsqc (from ngsqcdb) [2025-10-03 10:02:59.495110]
+ ... loaded 3000/4990 documents to c_ngsqc (from ngsqcdb) [2025-10-03 10:03:00.498526]
+ ... loaded 4000/4990 documents to c_ngsqc (from ngsqcdb) [2025-10-03 10:03:01.498368]
+ ... finished loading 4990/4990 documents to c_ngsqc (from ngsqcdb) [2025-10-03 10:03:02.460719]

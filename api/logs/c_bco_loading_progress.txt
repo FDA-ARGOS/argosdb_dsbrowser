@@ -1,3 +1,3 @@
 
- ... started loading c_bco  [2023-07-03 11:46:17.863233]
- ... finished loading 563/563 documents to c_bco_v-2.1.1 (from bcodb) [2023-07-03 11:46:18.793134]
+ ... started loading c_bco  [2025-10-03 10:02:48.775900]
+ ... finished loading 14/24 documents to c_bco_v-1.82 (from bcodb) [2025-10-03 10:02:49.014102]
